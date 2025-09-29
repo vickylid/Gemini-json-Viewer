@@ -26,7 +26,35 @@ document.addEventListener('DOMContentLoaded', () => {
         smartypants: false,
         xhtml: false
     });
+	
+	document.querySelector('#copyto').addEventListener('click', function(event) {
+	  copyWithStyle('answer-view');
+	});
+	
+	const copyWithStyle = ( element ) => {
+		const doc = document;
+		const text = doc.getElementById( element );
+		let range;
+		let selection;
 
+		if( doc.body.createTextRange ) {
+			range = doc.body.createTextRange();
+			range.moveToElement( text );
+			range.select();
+		} else if ( window.getSelection ) {
+			selection = window.getSelection();
+
+			range = doc.createRange();
+			range.selectNodeContents( text );
+
+			selection.removeAllRanges();
+			selection.addRange( range );
+		}
+
+		document.execCommand( 'copy' );
+		window.getSelection().removeAllRanges();
+	}
+	
     // Initialize with the first tab open
     const firstTabButton = document.querySelector('#details-tabs .tab-link');
     if (firstTabButton) {
@@ -177,7 +205,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const listItem = document.createElement('div');
             listItem.classList.add('prompt-item');
             listItem.textContent = truncateText(prompt.text, 60);
-            listItem.title = prompt.text.substring(0, 200) + (prompt.text.length > 200 ? '...' : '');
+			if(prompt.text)
+				listItem.title = prompt.text.substring(0, 200) + (prompt.text.length > 200 ? '...' : '');
             listItem.setAttribute('data-full-text', prompt.text);
             listItem.dataset.index = index;
             listItem.onclick = () => displayPromptAndAnswer(index);
